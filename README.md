@@ -1,21 +1,22 @@
 # Build Locked Timeline Text Video
 
-A reusable Codex skill for creating narration-synced MP4 videos while preserving a user-approved background timeline.
+A reusable Codex skill for creating narration-synced MP4 videos from only a voiceover and ordered slide images.
 
 The skill keeps two concepts strictly separate:
 
 - **Locked background timeline:** the only authority for final slide boundaries.
 - **Reference text-effect ranges:** source ranges used only for internal text animation.
 
-This prevents a reference video's scene timing from silently replacing approved image timing.
+It automatically transcribes the narration, proposes semantic slide boundaries, locks the reviewed timeline, renders a layout-safe native animation, and performs synchronization QA. A reference video is optional.
 
 ## Requirements
 
 - Codex
 - Python 3
 - FFmpeg and FFprobe
-- A reference MP4 containing the desired text-animation style
 - A separate narration audio file
+- PNG/JPG/WebP slides ordered with numeric filename prefixes
+- `faster-whisper` with a locally available model for automatic transcription
 
 ## Install
 
@@ -37,7 +38,20 @@ Use $build-locked-timeline-text-video to create a narration-synced video
 while preserving my approved background timeline.
 ```
 
-The skill will prepare a JSON configuration, run the bundled renderer, and verify the result.
+The skill will discover the media, transcribe the narration, inspect the slides, review and lock semantic boundaries, run the renderer, and verify the result.
+
+## Automatic mode
+
+```bash
+python3 scripts/analyze_project.py \
+  --project /absolute/path/to/project \
+  --out /absolute/path/to/project/video_analysis.json
+
+python3 scripts/build_native_video.py \
+  --config /absolute/path/to/project/video_analysis.json
+```
+
+Codex must review the provisional boundaries against the transcript and slide content before rendering.
 
 ## Direct script usage
 
@@ -45,11 +59,11 @@ The skill will prepare a JSON configuration, run the bundled renderer, and verif
 python3 scripts/build_video.py --config /absolute/path/to/video_workflow.json
 ```
 
-See [references/config.md](references/config.md) for the configuration format.
+See [references/native-workflow.md](references/native-workflow.md) for automatic timing rules and [references/config.md](references/config.md) for reference-mode configuration.
 
 ## Safety rule
 
-Never derive or replace `locked_background_timeline` using scene detection from the reference video. Reference ranges are animation sources only.
+Never replace a reviewed `locked_background_timeline` during rendering. In optional reference mode, reference ranges are animation sources only.
 
 ## License
 

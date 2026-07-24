@@ -1,4 +1,4 @@
 interface:
-  display_name: "固定时间轴文字动画视频"
-  short_description: "Preserve slide timing while retiming text animation effects"
-  default_prompt: "Use $build-locked-timeline-text-video to create a narration-synced video while preserving the approved background timeline."
+  display_name: "自动音画对齐视频"
+  short_description: "Build synced videos from only narration audio and ordered slides"
+  default_prompt: "Use $build-locked-timeline-text-video to turn the current project audio and ordered slides into a synchronized video automatically."
